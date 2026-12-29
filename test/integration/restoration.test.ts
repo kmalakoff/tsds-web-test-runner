@@ -7,10 +7,15 @@ import os from 'os';
 import path from 'path';
 import workerSource, { acquisitionSource } from '../lib/restoration-worker.ts';
 
+// os.homedir() is missing before Node 2.3
+function homedir(): string {
+  return os.homedir ? os.homedir() : process.env.HOME || process.env.USERPROFILE || '';
+}
+
 function defaultBrowsersPath(): string {
-  if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'ms-playwright');
-  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright');
-  return path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'ms-playwright');
+  if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || path.join(homedir(), 'AppData', 'Local'), 'ms-playwright');
+  if (process.platform === 'darwin') return path.join(homedir(), 'Library', 'Caches', 'ms-playwright');
+  return path.join(process.env.XDG_CACHE_HOME || path.join(homedir(), '.cache'), 'ms-playwright');
 }
 
 const scratch = path.resolve('.tmp');

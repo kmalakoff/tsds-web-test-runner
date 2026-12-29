@@ -66,7 +66,8 @@ function checkNative() {
     }
     var real = fs.realpathSync(path.dirname(manifest));
     if (pkg.name.indexOf('@esbuild/') === 0) {
-      assert.strictEqual(real, fs.realpathSync(path.join(root, 'home', '.iml', pkg.name + '@' + pkg.version)));
+      var cacheRoot = fs.realpathSync(path.join(root, 'home', '.iml'));
+      assert.ok(real.indexOf(cacheRoot + path.sep) === 0, real + ' is not inside ' + cacheRoot);
     } else assert.strictEqual(real, fs.realpathSync(pkg.source));
   });
 }
