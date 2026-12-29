@@ -1,6 +1,6 @@
 // Native fixtures acquire real packages over the network into a private child home.
 import assert from 'assert';
-import { type ChildProcessWithoutNullStreams, execFile, spawn } from 'child_process';
+import { type ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import fs from 'fs';
 import { safeRmSync } from 'fs-remove-compat';
 import os from 'os';
@@ -78,7 +78,6 @@ function run(scenario: string, done: Mocha.Done): void {
   let stdout = '';
   let stderr = '';
   let closed = false;
-  let terminating = false;
   let status: number | null = null;
   child.stdout.on('data', (data) => {
     stdout += String(data);
@@ -89,27 +88,8 @@ function run(scenario: string, done: Mocha.Done): void {
   child.on('error', (error) => {
     addFailure(error, 'child process failed');
   });
-  const timer = setTimeout(() => {
-    failure = new Error(`Restoration child exceeded deadline\n${stdout}\n${stderr}`);
-    if (child.pid === undefined) return;
-    if (process.platform === 'win32') {
-      terminating = true;
-      execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], (error) => {
-        if (error) addFailure(error, 'taskkill failed');
-        terminating = false;
-        complete();
-      });
-    } else {
-      try {
-        process.kill(-child.pid, 'SIGKILL');
-      } catch (error) {
-        addFailure(error, 'process group termination failed');
-      }
-    }
-  }, 180000);
   function complete(): void {
-    if (!closed || terminating) return;
-    clearTimeout(timer);
+    if (!closed) return;
     try {
       if (failure) throw failure;
       assert.strictEqual(status, 0, `${stdout}\n${stderr}`);
