@@ -1,3 +1,3 @@
-import createConfig from './exports/createConfig.ts';
+import createConfig from './exports/create-config.ts';
 
 export default createConfig();
