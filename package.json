@@ -64,6 +64,7 @@
     "@types/node": "*",
     "@web/test-runner-commands": "^1.0.1",
     "fs-remove-compat": "^1.1.0",
+    "homedir-polyfill": "^1.0.3",
     "module-link-unlink": "^1.1.0",
     "node-version-use": "*",
     "queue-cb": "^1.6.3",

@@ -3,14 +3,9 @@ import assert from 'assert';
 import { type ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import fs from 'fs';
 import { safeRmSync } from 'fs-remove-compat';
-import os from 'os';
 import path from 'path';
+import { homedir } from '../lib/compat.ts';
 import workerSource, { acquisitionSource } from '../lib/restoration-worker.ts';
-
-// os.homedir() is missing before Node 2.3
-function homedir(): string {
-  return os.homedir ? os.homedir() : process.env.HOME || process.env.USERPROFILE || '';
-}
 
 function defaultBrowsersPath(): string {
   if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || path.join(homedir(), 'AppData', 'Local'), 'ms-playwright');
